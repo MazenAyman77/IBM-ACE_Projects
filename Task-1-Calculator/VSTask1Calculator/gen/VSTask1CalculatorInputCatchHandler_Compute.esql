@@ -1,0 +1,41 @@
+BROKER SCHEMA gen
+
+
+CREATE COMPUTE MODULE VSTask1CalculatorInputCatchHandler_Compute
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		
+		DECLARE ns NAMESPACE 'http://training.example.com/Calculator';
+		
+        DECLARE excText CHARACTER CopyExceptionList(InputExceptionList);
+        DECLARE reqId   CHARACTER COALESCE(Environment.Variables.Calc.RequestId, 'UNKNOWN');
+        DECLARE opName  CHARACTER COALESCE(Environment.Variables.Calc.Operation, 'UNKNOWN');
+
+        -- Standard SOAP 1.1 fault shape, as a child of Body
+        SET OutputRoot.SOAP.Body.Fault.faultcode   = 'SOAP-ENV:Server';
+        SET OutputRoot.SOAP.Body.Fault.faultstring = 'An unexpected error occurred while processing the request';
+
+        CALL InsertCalculatorLog(
+            reqId,
+            opName,
+            COALESCE(Environment.Variables.Calc.RequestPayload, 'N/A'),
+            'N/A',
+            excText);
+
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

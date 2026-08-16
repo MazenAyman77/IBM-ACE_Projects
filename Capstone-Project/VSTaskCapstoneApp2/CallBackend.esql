@@ -1,0 +1,38 @@
+
+
+CREATE COMPUTE MODULE CallBackend
+	
+	CREATE FUNCTION getConfigValue( IN filePath CHARACTER, IN dotPath CHARACTER )
+    RETURNS CHARACTER LANGUAGE JAVA
+    EXTERNAL NAME "config:{}.ConfigFileReader.getConfigValue";
+
+  CREATE FUNCTION Main() RETURNS BOOLEAN
+  BEGIN
+    DECLARE CONFIG_FILE CHARACTER 'C:/ProgramData/IBM/MQSI/components/First_Integration_Node/config/gatewayConfig.json';
+    DECLARE apiUrl   CHARACTER getConfigValue(CONFIG_FILE, 'backend.sumApiUrl');
+    DECLARE clientId CHARACTER getConfigValue(CONFIG_FILE, 'oauth.clientId');
+    DECLARE token    CHARACTER FIELDVALUE(InputRoot.JSON.Data.access_token);
+
+    SET OutputLocalEnvironment.Destination.HTTP.RequestURL = apiUrl;
+    SET OutputRoot.Properties.MessageDomain = 'JSON';
+    SET OutputRoot.HTTPRequestHeader."Authorization"   = 'Bearer ' || token;
+    SET OutputRoot.HTTPRequestHeader."X-IBM-Client-Id" = clientId;
+    SET OutputRoot.JSON.Data.intA = InputLocalEnvironment.Gateway.IntA;
+    SET OutputRoot.JSON.Data.intB = InputLocalEnvironment.Gateway.IntB;
+    RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

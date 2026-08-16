@@ -1,0 +1,32 @@
+
+
+CREATE COMPUTE MODULE ValidateAndPrepare
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        CALL CopyMessageHeaders();
+
+--        IF InputRoot.JSON.Data IS NULL THEN
+--            THROW USER EXCEPTION VALUES('Request body is missing or not valid JSON');
+--        END IF;
+
+		-- Save HTTP Identifier so Flow 2 knows which client to reply to
+        SET Environment.Variables.HTTPReplyIdentifier = InputLocalEnvironment.Destination.HTTP.RequestIdentifier;
+
+        SET OutputRoot.JSON.Data = InputRoot.JSON.Data;
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

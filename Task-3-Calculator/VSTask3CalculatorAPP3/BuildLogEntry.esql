@@ -1,0 +1,84 @@
+
+
+CREATE COMPUTE MODULE BuildLogEntry
+	
+	DECLARE StageName EXTERNAL CHARACTER '';
+	
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+
+	BEGIN
+        SET OutputRoot = InputRoot;
+
+        DECLARE reqId   CHARACTER CAST(InputRoot.JSON.Data.requestId   AS CHARACTER);
+        DECLARE ptype   CHARACTER CAST(InputRoot.JSON.Data.payloadType AS CHARACTER);
+        DECLARE payload CHARACTER CAST(InputRoot.JSON.Data.payload     AS CHARACTER);
+
+        DECLARE existing ROW;
+        SET existing = THE(SELECT ITEM r FROM Database.dbo.CalculatorTransactionLogTask3 AS r
+            WHERE r.RequestId = reqId);
+
+        IF existing IS NULL THEN
+            
+            CASE ptype
+            	
+                WHEN 'JSON_REQUEST' THEN
+                	
+                    INSERT INTO Database.dbo.CalculatorTransactionLogTask3 (RequestId, JSON_Request_Payload, CreatedTime)
+                        VALUES (reqId, payload, CURRENT_TIMESTAMP);
+                        
+                WHEN 'JSON_RESPONSE' THEN
+                	
+                    INSERT INTO Database.dbo.CalculatorTransactionLogTask3 (RequestId, JSON_Response_Payload, CreatedTime)
+                        VALUES (reqId, payload, CURRENT_TIMESTAMP);
+                        
+                WHEN 'SOAP_REQUEST' THEN
+                	
+                    INSERT INTO Database.dbo.CalculatorTransactionLogTask3 (RequestId, SOAP_Request_Payload, CreatedTime)
+                        VALUES (reqId, payload, CURRENT_TIMESTAMP);
+                        
+                WHEN 'SOAP_RESPONSE' THEN
+                	
+                    INSERT INTO Database.dbo.CalculatorTransactionLogTask3 (RequestId, SOAP_Response_Payload, CreatedTime)
+                        VALUES (reqId, payload, CURRENT_TIMESTAMP);
+                        
+                ELSE
+                    THROW USER EXCEPTION VALUES('Unknown payloadType: ' || ptype);
+            END CASE;
+        ELSE
+            -- row already exists: update just the one column this message fills
+            CASE ptype
+            	
+                WHEN 'JSON_REQUEST' THEN
+                	
+                    UPDATE Database.dbo.CalculatorTransactionLogTask3 AS r
+                        SET JSON_Request_Payload = payload, LastUpdatedTime = CURRENT_TIMESTAMP
+                        WHERE r.RequestId = reqId;
+                        
+                WHEN 'JSON_RESPONSE' THEN
+                	
+                    UPDATE Database.dbo.CalculatorTransactionLogTask3 AS r
+                        SET JSON_Response_Payload = payload, LastUpdatedTime = CURRENT_TIMESTAMP
+                        WHERE r.RequestId = reqId;
+                        
+                WHEN 'SOAP_REQUEST' THEN
+                	
+                    UPDATE Database.dbo.CalculatorTransactionLogTask3 AS r
+                        SET SOAP_Request_Payload = payload, LastUpdatedTime = CURRENT_TIMESTAMP
+                        WHERE r.RequestId = reqId;
+                        
+                WHEN 'SOAP_RESPONSE' THEN
+                	
+                    UPDATE Database.dbo.CalculatorTransactionLogTask3 AS r
+                        SET SOAP_Response_Payload = payload, LastUpdatedTime = CURRENT_TIMESTAMP
+                        WHERE r.RequestId = reqId;
+                        
+                ELSE
+                    THROW USER EXCEPTION VALUES('Unknown payloadType: ' || ptype);
+            END CASE;
+        END IF;
+        
+        RETURN TRUE;
+	
+	END;
+
+END MODULE;

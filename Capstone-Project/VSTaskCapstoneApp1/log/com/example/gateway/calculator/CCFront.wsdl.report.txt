@@ -1,0 +1,22 @@
+
+
+Importing file: E:\Integration\VALLEY SOFT\CapstoneProject\CC\CCFront.wsdl
+
+The WSDL import will proceed with bindings CalculatorGatewaySoapBinding.
+Creating wsdl schema document for file:///E:/Integration/VALLEY SOFT/CapstoneProject/CC/CCFront.wsdl.
+Parsing wsdl binding {http://gateway.example.com/calculator}CalculatorGatewaySoapBinding.
+Parsing wsdl binding input calculate.
+Parsing wsdl binding output calculate.
+Processing doc style for operation calculate.
+Populating WSDL schema CCFront.xsd.
+Creating file CCFront.xsd in the workspace.
+Creating file CCFront_InlineSchema1.xsd in the workspace.
+Copying source WSDL CCFront.wsdl to CCFront.wsdl.
+
+Elapsed time processing this message definition file: 0.59 seconds
+Number of warnings for this message definition file: 0
+
+
+Number of files processed: 1
+
+

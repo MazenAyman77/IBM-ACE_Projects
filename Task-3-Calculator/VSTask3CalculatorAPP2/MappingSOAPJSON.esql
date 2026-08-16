@@ -1,0 +1,34 @@
+
+
+CREATE COMPUTE MODULE MappingSOAPJSON
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        DECLARE reqId CHARACTER Environment.Variables.RequestId;
+        DECLARE op    CHARACTER Environment.Variables.Operation;
+        DECLARE bodyRef REFERENCE TO InputRoot.XMLNSC.*:Envelope.*:Body;
+
+        IF FIELDNAME(bodyRef.*:Fault) IS NOT NULL THEN
+            SET OutputRoot.JSON.Data.requestId      = reqId;
+            SET OutputRoot.JSON.Data.responseCode    = '500';
+            SET OutputRoot.JSON.Data.responseMessage =
+                'Backend fault: ' || CAST(bodyRef.*:Fault.*:faultstring AS CHARACTER);
+            SET OutputRoot.JSON.Data.httpStatus      = 500;
+        ELSE
+            DECLARE resultVal FLOAT;
+            CASE op
+                WHEN 'ADD'      THEN SET resultVal = CAST(bodyRef.*:AddResponse.*:AddResult           AS FLOAT);
+                WHEN 'SUBTRACT' THEN SET resultVal = CAST(bodyRef.*:SubtractResponse.*:SubtractResult AS FLOAT);
+                WHEN 'MULTIPLY' THEN SET resultVal = CAST(bodyRef.*:MultiplyResponse.*:MultiplyResult AS FLOAT);
+                WHEN 'DIVIDE'   THEN SET resultVal = CAST(bodyRef.*:DivideResponse.*:DivideResult     AS FLOAT);
+            END CASE;
+
+            SET OutputRoot.JSON.Data.requestId      = reqId;
+            SET OutputRoot.JSON.Data.responseCode    = '000';
+            SET OutputRoot.JSON.Data.responseMessage = 'Success';
+            SET OutputRoot.JSON.Data.result          = resultVal;
+            SET OutputRoot.JSON.Data.httpStatus      = 200;
+        END IF;
+        RETURN TRUE;
+	END;
+
+END MODULE;

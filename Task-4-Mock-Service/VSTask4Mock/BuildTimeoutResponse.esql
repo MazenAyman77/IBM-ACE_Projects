@@ -1,0 +1,12 @@
+
+
+CREATE COMPUTE MODULE BuildTimeoutResponse
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        CREATE FIELD OutputRoot.JSON.Data;
+        SET OutputRoot.JSON.Data.status  = 'PARTIAL_TIMEOUT';
+        SET OutputRoot.JSON.Data.message = 'One or more backend services did not respond in time';
+        RETURN TRUE;
+	END;
+
+END MODULE;

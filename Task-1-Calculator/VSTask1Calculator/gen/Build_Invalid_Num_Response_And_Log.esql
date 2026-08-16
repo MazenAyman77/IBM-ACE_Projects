@@ -1,0 +1,78 @@
+BROKER SCHEMA gen
+
+
+CREATE COMPUTE MODULE Build_Invalid_Num_Response_And_Log
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		
+		DECLARE ns NAMESPACE 'http://training.example.com/Calculator';
+		
+        SET OutputRoot.SOAP.Body.ns:CalculatorResponse.ns:requestId       = Environment.Variables.Calc.RequestId;
+        SET OutputRoot.SOAP.Body.ns:CalculatorResponse.ns:responseCode    = '500';
+        SET OutputRoot.SOAP.Body.ns:CalculatorResponse.ns:responseMessage = 'Invalid Num';
+        -- result intentionally omitted (minOccurs=0)
+
+        DECLARE responseText CHARACTER CAST(ASBITSTREAM(OutputRoot.SOAP) AS CHARACTER CCSID 1208);
+        
+        IF Environment.Variables.Calc.RequestId IS NOT NULL AND Environment.Variables.Calc.Operation IS NOT NULL THEN
+        	
+		    CALL InsertCalculatorLog(
+	            Environment.Variables.Calc.RequestId,
+	            Environment.Variables.Calc.Operation,
+	            Environment.Variables.Calc.RequestPayload,
+	            responseText,
+	            'Business validation failed: non-numeric input, unrecognized operation, or divide-by-zero');
+	    
+        ELSEIF Environment.Variables.Calc.RequestId IS NULL AND Environment.Variables.Calc.Operation IS NULL THEN
+        	
+	    CALL InsertCalculatorLog(
+            CAST(NULL AS CHARACTER),
+            CAST(NULL AS CHARACTER),
+            Environment.Variables.Calc.RequestPayload,
+            responseText,
+            'Business validation failed: non-numeric input, unrecognized operation, or divide-by-zero');
+            
+        ELSEIF Environment.Variables.Calc.RequestId IS NULL THEN
+        	
+        	CALL InsertCalculatorLog(
+            CAST(NULL AS CHARACTER),
+            Environment.Variables.Calc.Operation,
+            Environment.Variables.Calc.RequestPayload,
+            responseText,
+            'Business validation failed: non-numeric input, unrecognized operation, or divide-by-zero');
+            
+        ELSEIF Environment.Variables.Calc.Operation IS NULL THEN
+        	
+        	CALL InsertCalculatorLog(
+            Environment.Variables.Calc.RequestId,
+            CAST(NULL AS CHARACTER),
+            Environment.Variables.Calc.RequestPayload,
+            responseText,
+            'Business validation failed: non-numeric input, unrecognized operation, or divide-by-zero');
+	    
+		END IF;
+
+--        CALL InsertCalculatorLog(
+--            Environment.Variables.Calc.RequestId,
+--            Environment.Variables.Calc.Operation,
+--            Environment.Variables.Calc.RequestPayload,
+--            responseText,
+--            'Business validation failed: non-numeric input, unrecognized operation, or divide-by-zero');
+
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" elementFormDefault="qualified" targetNamespace="http://training.example.com/Calculator" xmlns:cal="http://training.example.com/Calculator" xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions" xmlns:soap="http://schemas.xmlsoap.org/wsdl/soap/" xmlns:tns="http://training.example.com/Calculator" xmlns:wsdl="http://schemas.xmlsoap.org/wsdl/">
+
+            <!-- Request -->
+            
+            <!-- Response -->
+            
+                    <xsd:element ibmSchExtn:docRoot="true" name="CalculatorRequest">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requestId" type="xsd:string"/>
+
+                        <!--
+                          CHANGED: Num1/Num2 relaxed from xsd:int to xsd:string.
+
+                          Why: with xsd:int, a non-numeric value never reaches your
+                          flow logic at all - the SOAP Input node's own schema
+                          validation rejects it before any node runs, so you can't
+                          return the friendly CalculatorResponse/"Invalid Num" body
+                          for that case, only a generic technical SOAP fault.
+                          Your spec asks for "Invalid Num" to cover non-numeric
+                          input, an unrecognized operation, AND divide-by-zero -
+                          all three need to reach ESQL to be handled uniformly.
+                        -->
+                        <xsd:element name="Num1" type="xsd:string"/>
+                        <xsd:element name="Num2" type="xsd:string"/>
+
+                        <!--
+                          CHANGED: operation relaxed from a restricted enumeration
+                          to a plain xsd:string, for the same reason - an
+                          unrecognized operation value must reach ESQL to be
+                          reported as "Invalid Num" instead of being rejected at
+                          the schema/parser level as a technical fault.
+                        -->
+                        <xsd:element name="operation" type="xsd:string"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+            <xsd:element ibmSchExtn:docRoot="true" name="CalculatorResponse">
+                <xsd:complexType>
+                    <xsd:sequence>
+                        <xsd:element name="requestId" type="xsd:string"/>
+                        <xsd:element name="responseCode" type="xsd:string"/>
+                        <xsd:element name="responseMessage" type="xsd:string"/>
+                        <xsd:element minOccurs="0" name="result" type="xsd:int"/>
+                    </xsd:sequence>
+                </xsd:complexType>
+            </xsd:element>
+        </xsd:schema>

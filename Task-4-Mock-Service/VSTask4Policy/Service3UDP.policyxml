@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<policies>
+  <policy policyType="UserDefined" policyName="Service3UDP" policyTemplate="UserDefined">
+    <Mock3>https://190e4a51-09e6-4deb-aac7-1b15a84b0eed.mock.pstmn.io/service3</Mock3>
+    <ApiKey3>Dummy</ApiKey3>
+  </policy>
+</policies>

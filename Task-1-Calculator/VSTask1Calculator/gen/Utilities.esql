@@ -1,0 +1,56 @@
+BROKER SCHEMA gen
+
+CREATE PROCEDURE InsertCalculatorLog(
+        IN pRequestId       CHARACTER,
+        IN pOperation       CHARACTER,
+        IN pRequestPayload  CHARACTER,
+        IN pResponsePayload CHARACTER,
+        IN pExceptionList   CHARACTER)
+	BEGIN
+    	INSERT INTO Database.dbo.CalculatorTransactionLog (RequestID, Operation, Request_payload, Response_payload, Exception_List)
+		VALUES ( pRequestId, COALESCE(pOperation, CAST(NULL AS CHARACTER)) , pRequestPayload, pResponsePayload, pExceptionList );
+	END;
+
+-- Flattens the nested ExceptionList tree into one readable string for logging.
+CREATE FUNCTION CopyExceptionList(IN excList REFERENCE) RETURNS CHARACTER
+BEGIN
+    DECLARE result CHARACTER '';
+    DECLARE i INTEGER 1;
+    DECLARE cnt INTEGER CARDINALITY(excList.*[]);
+    WHILE i <= cnt DO
+        IF FIELDNAME(excList.*[i]) = 'Text' THEN
+            SET result = result || CAST(excList.*[i] AS CHARACTER) || '; ';
+        ELSEIF CARDINALITY(excList.*[i].*[]) > 0 THEN
+            SET result = result || CopyExceptionList(excList.*[i]);
+        END IF;
+        SET i = i + 1;
+    END WHILE;
+    RETURN result;
+END;
+
+-- Returns TRUE only if val is a (optionally negative) whole number.
+-- Checked character-by-character so we never have to CAST a non-numeric
+-- string and risk relying on ESQL's exception handling to catch it.
+CREATE FUNCTION IsInteger(IN val CHARACTER) RETURNS BOOLEAN
+BEGIN
+    DECLARE v   CHARACTER TRIM(val);
+    DECLARE len INTEGER LENGTH(v);
+    DECLARE i   INTEGER 1;
+    DECLARE ch  CHARACTER;
+
+    IF len = 0 THEN
+        RETURN FALSE;
+    END IF;
+
+    WHILE i <= len DO
+        SET ch = SUBSTRING(v FROM i FOR 1);
+        IF NOT (ch BETWEEN '0' AND '9') THEN
+            IF NOT (i = 1 AND ch = '-' AND len > 1) THEN
+                RETURN FALSE;
+            END IF;
+        END IF;
+        SET i = i + 1;
+    END WHILE;
+
+    RETURN TRUE;
+END;

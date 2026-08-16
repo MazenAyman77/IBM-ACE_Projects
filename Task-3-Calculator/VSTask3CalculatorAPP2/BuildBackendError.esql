@@ -1,0 +1,35 @@
+
+
+CREATE COMPUTE MODULE BuildBackendError
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+		
+        DECLARE errText CHARACTER '';
+        DECLARE i INTEGER 1;
+        WHILE i <= CARDINALITY(InputExceptionList.RecoverableException[]) DO
+            SET errText = errText || InputExceptionList.RecoverableException[i].Text || '; ';
+            SET i = i + 1;
+        END WHILE;
+
+        SET OutputRoot.JSON.Data.requestId      = Environment.Variables.RequestId;
+        SET OutputRoot.JSON.Data.responseCode    = '500';
+        SET OutputRoot.JSON.Data.responseMessage = 'Backend unavailable: ' || errText;
+        SET OutputRoot.JSON.Data.httpStatus      = 500;
+        
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

@@ -1,0 +1,50 @@
+
+
+CREATE COMPUTE MODULE ValidateBusinessRules
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        SET OutputRoot = InputRoot;
+        DECLARE req REFERENCE TO InputRoot.JSON.Data;
+
+        DECLARE reqId CHARACTER CAST(req.requestId AS CHARACTER);
+        DECLARE op    CHARACTER UPPER(CAST(req.operation AS CHARACTER));
+        DECLARE isValid BOOLEAN TRUE;
+        DECLARE num1 FLOAT;
+        DECLARE num2 FLOAT;
+
+--        DECLARE CONTINUE HANDLER FOR SQLEXCEPTION
+--            SET isValid = FALSE;
+
+        SET num1 = CAST(req.Num1 AS FLOAT);
+        SET num2 = CAST(req.Num2 AS FLOAT);
+
+        IF isValid = TRUE THEN
+            IF op NOT IN ('ADD','SUBTRACT','MULTIPLY','DIVIDE') THEN
+                SET isValid = FALSE;
+            ELSEIF op = 'DIVIDE' AND num2 = 0 THEN
+                SET isValid = FALSE;
+            END IF;
+        END IF;
+
+        SET Environment.Variables.RequestId = reqId;
+        SET Environment.Variables.Operation  = op;
+        SET Environment.Variables.Num1       = num1;
+        SET Environment.Variables.Num2       = num2;
+        SET Environment.Variables.IsValid    = isValid;
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

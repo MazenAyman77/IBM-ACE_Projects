@@ -1,0 +1,30 @@
+
+
+CREATE COMPUTE MODULE PrepareForQ1
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        -- Deliberately NOT "SET OutputRoot = InputRoot" here. That would carry
+        -- forward HTTPInput's internal root/header structures into the MQ
+        -- message, which MQOutput's serializer doesn't understand (that's
+        -- what the "Invalid message body/header sequence" warning is about).
+        -- Crossing a transport boundary (HTTP -> MQ) should rebuild a clean
+        -- message rather than copy the whole tree.
+        SET OutputRoot.MQMD.Format = MQFMT_STRING;
+        SET OutputRoot.JSON.Data   = InputRoot.JSON.Data;
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

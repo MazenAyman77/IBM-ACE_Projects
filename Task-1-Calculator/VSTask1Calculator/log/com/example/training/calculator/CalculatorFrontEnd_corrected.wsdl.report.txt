@@ -1,0 +1,22 @@
+
+
+Importing file: C:\Users\master\Desktop\CalculatorFrontEnd_corrected.wsdl
+
+Copying source WSDL CalculatorFrontEnd_corrected.wsdl to CalculatorFrontEnd_corrected.wsdl.
+The WSDL import will proceed with bindings CalculatorBinding.
+Creating wsdl schema document for file:///C:/Users/master/Desktop/CalculatorFrontEnd_corrected.wsdl.
+Parsing wsdl binding {http://training.example.com/Calculator}CalculatorBinding.
+Parsing wsdl binding input Calculator.
+Parsing wsdl binding output Calculator.
+Processing doc style for operation Calculator.
+Populating WSDL schema CalculatorFrontEnd_corrected.xsd.
+Creating file CalculatorFrontEnd_corrected.xsd in the workspace.
+Creating file CalculatorFrontEnd_corrected_InlineSchema1.xsd in the workspace.
+
+Elapsed time processing this message definition file: 0.25 seconds
+Number of warnings for this message definition file: 0
+
+
+Number of files processed: 1
+
+

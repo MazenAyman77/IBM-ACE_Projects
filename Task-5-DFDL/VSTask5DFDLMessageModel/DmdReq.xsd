@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8"?><xsd:schema xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:dfdl="http://www.ogf.org/dfdl/dfdl-1.0/" xmlns:fn="http://www.w3.org/2005/xpath-functions" xmlns:ibmDfdlExtn="http://www.ibm.com/dfdl/extensions" xmlns:ibmSchExtn="http://www.ibm.com/schema/extensions" xmlns:recFixLengthFieldsFmt="http://www.ibm.com/dfdl/RecordFixLengthFieldFormat">
+
+    <xsd:import namespace="http://www.ibm.com/dfdl/RecordFixLengthFieldFormat" schemaLocation="IBMdefined/RecordFixLengthFieldFormat.xsd"/>
+    <xsd:annotation>
+		<xsd:appinfo source="http://www.ogf.org/dfdl/">
+			<dfdl:format documentFinalTerminatorCanBeMissing="yes" encoding="ISO-8859-1" escapeSchemeRef="" occursCountKind="fixed" ref="recFixLengthFieldsFmt:RecordFixLengthFieldsFormat" separator="" textPadKind="padChar" utf16Width="fixed"/>
+		</xsd:appinfo>
+	</xsd:annotation>
+
+	<xsd:element dfdl:lengthKind="delimited" dfdl:terminator="%LF;" ibmSchExtn:docRoot="true" name="DmdReq">
+		<xsd:complexType>
+			<xsd:sequence dfdl:separator="%CR;%LF;%NL;" dfdl:separatorSuppressionPolicy="anyEmpty">
+				<xsd:element dfdl:lengthKind="delimited" dfdl:occursCountKind="implicit" dfdl:terminator="%LF;" maxOccurs="unbounded" name="Request">
+					<xsd:complexType>
+						<xsd:sequence dfdl:terminator="">
+							<xsd:element dfdl:length="36" dfdl:terminator="" ibmDfdlExtn:sampleValue="body_valu1" name="TransactionId" type="xsd:string"/>
+							<xsd:element dfdl:length="32" ibmDfdlExtn:sampleValue="body_valu2" name="TransactionType" type="xsd:string"/>
+							<xsd:element dfdl:length="10" ibmDfdlExtn:sampleValue="body_valu3" name="SwitchDate" type="xsd:string"/>
+                            <xsd:element dfdl:length="23" ibmDfdlExtn:sampleValue="body_value4" name="TransactionTimeStamp" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value5" name="PayerPSP" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value6" name="PayerPSPBank" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value7" name="PayerBank" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value8" name="PayeePSP" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value9" name="PayeePSPBank" type="xsd:string"/>
+                            <xsd:element dfdl:length="20" ibmDfdlExtn:sampleValue="body_value10" name="PayeeBank" type="xsd:string"/>
+                            <xsd:element dfdl:length="18" ibmDfdlExtn:sampleValue="body_value11" name="TransactionAmount" type="xsd:string"/>
+                            <xsd:element dfdl:length="6" ibmDfdlExtn:sampleValue="body_value12" name="TransactionAmountAction" type="xsd:string"/>
+                            <xsd:element dfdl:length="3" ibmDfdlExtn:sampleValue="body_value13" name="TransactionAmountCurrency" type="xsd:string"/>
+                            <xsd:element dfdl:length="14" ibmDfdlExtn:sampleValue="body_value14" name="PayerMobileNumber" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value15" name="PayerIPA" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value16" name="PayerName" type="xsd:string"/>
+                            <xsd:element dfdl:length="36" ibmDfdlExtn:sampleValue="body_value17" name="PayerAccountUniqueIdentifier" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value18" name="AMLPayerName" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value19" name="AMLPayerAddress" type="xsd:string"/>
+                            <xsd:element dfdl:length="8" ibmDfdlExtn:sampleValue="body_value20" name="AMLPayerIdentificationType" type="xsd:string"/>
+                            <xsd:element dfdl:length="30" ibmDfdlExtn:sampleValue="body_value21" name="AMLPayerIdentificationNumber" type="xsd:string"/>
+                            <xsd:element dfdl:length="14" ibmDfdlExtn:sampleValue="body_value22" name="PayeeMobileNumber" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value23" name="PayeeIPA" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value24" name="PayeeName" type="xsd:string"/>
+                            <xsd:element dfdl:length="36" ibmDfdlExtn:sampleValue="body_value25" name="PayeeAccountUniqueIdentifier" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value26" name="AMLPayeeName" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value27" name="AMLPayeeAddress" type="xsd:string"/>
+                            <xsd:element dfdl:length="8" ibmDfdlExtn:sampleValue="body_value28" name="AMLPayeeIdentificationType" type="xsd:string"/>
+                            <xsd:element dfdl:length="30" ibmDfdlExtn:sampleValue="body_value29" name="AMLPayeeIdentificationNumber" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" ibmDfdlExtn:sampleValue="body_value30" name="TransactionRemark" type="xsd:string"/>
+                            <xsd:element dfdl:length="100" dfdl:terminator="" dfdl:textPadKind="padChar" ibmDfdlExtn:sampleValue="body_value31" name="CustomerReference" type="xsd:string"/>
+                        </xsd:sequence>
+					</xsd:complexType>
+				</xsd:element>
+			</xsd:sequence>
+		</xsd:complexType>
+	</xsd:element>
+
+
+</xsd:schema>

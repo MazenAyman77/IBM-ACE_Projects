@@ -1,0 +1,37 @@
+
+
+CREATE COMPUTE MODULE PrepSOAPRequestLog
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        SET OutputRoot = InputRoot;
+        
+        -- 1. Safely handle Encoding and CCSID
+        -- If they are missing or 0, fallback to standard defaults (UTF-8)
+        DECLARE myEncoding INTEGER COALESCE(InputRoot.Properties.Encoding, 546);
+        DECLARE myCCSID INTEGER COALESCE(InputRoot.Properties.CodedCharSetId, 1208);
+        
+        IF myCCSID = 0 THEN
+            SET myCCSID = 1208; 
+        END IF;
+
+        -- 2. Set your payload type
+        SET Environment.Variables.PayloadType = 'SOAP_REQUEST';
+        
+        -- 3. Safely check if XMLNSC exists before trying to serialize it
+        IF EXISTS(InputRoot.XMLNSC[]) THEN
+            
+            DECLARE payloadBLOB BLOB ASBITSTREAM(InputRoot.XMLNSC 
+                                                 ENCODING myEncoding 
+                                                 CCSID myCCSID);
+                                                 
+            SET Environment.Variables.RawPayload = CAST(payloadBLOB AS CHARACTER CCSID myCCSID);
+            
+        ELSE
+            -- If this triggers, your Input Node is not parsing the message as XMLNSC
+            SET Environment.Variables.RawPayload = 'ERROR: XMLNSC folder is missing.';
+        END IF;
+                 
+        RETURN TRUE;
+	END;
+
+END MODULE;

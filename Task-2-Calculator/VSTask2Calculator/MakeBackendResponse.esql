@@ -1,0 +1,41 @@
+
+
+CREATE COMPUTE MODULE MakeBackendResponse
+	CREATE FUNCTION Main() RETURNS BOOLEAN
+	BEGIN
+        DECLARE resultType CHARACTER InputRoot.JSON.Data.type;
+        DECLARE resultVal  CHARACTER InputRoot.JSON.Data.value;
+
+        SET OutputRoot.JSON.Data.requestId = Environment.Variables.RequestId;
+
+        IF resultType = 'VALUE' THEN
+            SET OutputRoot.JSON.Data.responseCode    = '000';
+            SET OutputRoot.JSON.Data.responseMessage = 'Success';
+            SET OutputRoot.JSON.Data.result          = CAST(resultVal AS DECIMAL);
+            SET Environment.Variables.HttpStatus = '200';
+        ELSE
+            -- backend's own ERROR / INPUT_ERROR (e.g. it caught the divide-by-zero itself)
+            SET OutputRoot.JSON.Data.responseCode    = '500';
+            SET OutputRoot.JSON.Data.responseMessage = 'Invalid Num';
+            SET Environment.Variables.ExceptionText  = resultVal;  -- backend's own detail, for the log only
+            SET Environment.Variables.HttpStatus = '200';
+        END IF;
+
+        SET Environment.Variables.ResponsePayload = CAST(ASBITSTREAM(OutputRoot.JSON.Data) AS CHARACTER CCSID 1208);
+        RETURN TRUE;
+	END;
+
+	CREATE PROCEDURE CopyMessageHeaders() BEGIN
+		DECLARE I INTEGER 1;
+		DECLARE J INTEGER;
+		SET J = CARDINALITY(InputRoot.*[]);
+		WHILE I < J DO
+			SET OutputRoot.*[I] = InputRoot.*[I];
+			SET I = I + 1;
+		END WHILE;
+	END;
+
+	CREATE PROCEDURE CopyEntireMessage() BEGIN
+		SET OutputRoot = InputRoot;
+	END;
+END MODULE;

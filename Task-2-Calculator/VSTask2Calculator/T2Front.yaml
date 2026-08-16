@@ -1,0 +1,139 @@
+openapi: 3.0.0
+info:
+  title: Calculator API
+  description: A RESTful adaptation of the SOAP Calculator service.
+  version: 1.0.0
+servers:
+  - url: 'http://training.example.com/api'
+paths:
+  /calculate:
+    post:
+      summary: Perform a calculation operation
+      operationId: performCalculation
+      requestBody:
+        description: The calculator request payload containing two numbers and an operation.
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CalculatorRequest'
+          application/xml:
+            schema:
+              $ref: '#/components/schemas/CalculatorRequest'
+      responses:
+        '200':
+          description: >-
+            Request processed. The body is a CalculatorResponse when the
+            calculation succeeded, or a CalculatorError when the request was
+            well-formed but semantically invalid (e.g. divide by zero,
+            non-numeric operand, unsupported operation).
+          content:
+            application/json:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/CalculatorResponse'
+                  - $ref: '#/components/schemas/CalculatorError'
+            application/xml:
+              schema:
+                oneOf:
+                  - $ref: '#/components/schemas/CalculatorResponse'
+                  - $ref: '#/components/schemas/CalculatorError'
+        '400':
+          description: Bad Request - the request body could not be parsed, or is missing required fields.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculatorError'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CalculatorError'
+        '500':
+          description: Internal Server Error - the calculator backend could not be reached or failed unexpectedly.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CalculatorError'
+            application/xml:
+              schema:
+                $ref: '#/components/schemas/CalculatorError'
+
+components:
+  schemas:
+    CalculatorRequest:
+      type: object
+      required:
+        - requestId
+        - Num1
+        - Num2
+        - operation
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: 57222787-a5c3-471a-8fb7-334daa0fa3e8
+        Num1:
+          type: number
+          example: 5
+        Num2:
+          type: number
+          example: 1
+        operation:
+          type: string
+          example: ADD
+          enum:
+            - ADD
+            - SUBTRACT
+            - MULTIPLY
+            - DIVIDE
+      xml:
+        name: CalculatorRequest
+        namespace: 'http://training.example.com/Calculator'
+
+    CalculatorResponse:
+      type: object
+      required:
+        - requestId
+        - responseCode
+        - responseMessage
+        - result
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: 57222787-a5c3-471a-8fb7-334daa0fa3e8
+        responseCode:
+          type: string
+          example: "000"
+        responseMessage:
+          type: string
+          example: Success
+        result:
+          type: number
+          example: 6
+      xml:
+        name: CalculatorResponse
+        namespace: 'http://training.example.com/Calculator'
+
+    CalculatorError:
+      type: object
+      required:
+        - requestId
+        - responseCode
+        - responseMessage
+      properties:
+        requestId:
+          type: string
+          format: uuid
+          example: 57222787-a5c3-471a-8fb7-334daa0fa3e8
+        responseCode:
+          type: string
+          example: "500"
+        responseMessage:
+          type: string
+          example: Invalid Num
+      xml:
+        # Kept identical to CalculatorResponse on purpose: the sample Error
+        # payload you were given is a bare <cal:CalculatorResponse> element
+        # (just missing <result>), not a distinct <CalculatorError> element.
+        name: CalculatorResponse
+        namespace: 'http://training.example.com/Calculator'
